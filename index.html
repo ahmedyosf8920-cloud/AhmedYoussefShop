@@ -2012,7 +2012,7 @@ var CHIPS=[['🛍️ مبيعات المتجر','salesStore'],['🛒 المشت�
 var TI3={sales:'cart',purchases:'bag',stock:'box',customers:'users',suppliers:'truck',finance:'coin',expenses:'note',debts:'scales',repairs:'wrench',compat:'compat',machines:'card',requested:'clip',reports:'chart',settings:'gear',islam:'mosque'};
 function mgrid(){
  return '<div class="v30-hw"><div class="v30-mgrid">'+TILES.map(function(t){var lock=false;try{lock=!aysCan(realKey(t[2]))}catch(e){}
-  return (function(){var em=true;return '<button type="button" class="v30-it'+(em?' e2':'')+(lock?' lock':'')+'" data-k="'+t[1]+'" style="--c:'+t[3]+'" aria-label="'+t[0]+'" onclick="v30Go(\''+t[2]+'\')">'+(em?(document.body.classList.contains('v30s-lux')&&TI3[t[1]]?'<img class="t3d" alt="" src="icons3d/'+TI3[t[1]]+'.webp">':'<span class="em">'+(t[4]||'📄')+'</span>'):'<span class="ti"><img alt="" src="'+TIMG[t[1]]+'"></span>')+'<b>'+t[0]+'</b></button>'})()}).join('')+'</div>'+
+  return (function(){var em=true;return '<button type="button" class="v30-it'+(em?' e2':'')+(lock?' lock':'')+'" data-k="'+t[1]+'" style="--c:'+t[3]+'" aria-label="'+t[0]+'" onclick="v30Go(\''+t[2]+'\')">'+(em?(TI3[t[1]]?'<img class="t3d" alt="" src="icons3d/'+TI3[t[1]]+'.webp">':'<span class="em">'+(t[4]||'📄')+'</span>'):'<span class="ti"><img alt="" src="'+TIMG[t[1]]+'"></span>')+'<b>'+t[0]+'</b></button>'})()}).join('')+'</div>'+
   '<div class="v30-fb"><button type="button" onclick="appGo(\'home\')">🏠 الرئيسية</button><span>معًا .. لخدمة أفضل</span><button type="button" onclick="v30Back()">رجوع ›</button></div></div>';
 }
 /* ---------- إرسال واتساب موحّد: ويندوز/متصفح → تبويب واتساب ويب واحد، أندرويد → واتساب بيزنس ---------- */
