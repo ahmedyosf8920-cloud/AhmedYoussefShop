@@ -716,7 +716,7 @@ function aysCashParts(t,by){
  data.sales.forEach(function(s){if(ok(s)){r.cs+=aysCashPaid(s);r.inv++;r.sales+=n(s.total)}});
  data.installmentPayments.forEach(function(x){if(ok(x)&&(!x.method||String(x.method).indexOf('نقدي')>=0))r.col+=n(x.amount)});
  data.repairs.forEach(function(x){if(ok(x))r.rep+=n(x.paid)});
- data.walletTransactions.forEach(function(x){if(!ok(x)||x.ext)return;var v=x.direction==='out'?-n(x.amount):n(x.amount);r.wn+=v;if(x.auto==='reset')r.rs+=v});
+ data.walletTransactions.forEach(function(x){if(!ok(x)||x.ext)return;var v=x.direction==='out'?-n(x.amount):n(x.amount);if(!x.auto&&(x.type==='سحب'||x.type==='إيداع'))v=-v;r.wn+=v;if(x.auto==='reset')r.rs+=v});
  data.expenses.forEach(function(x){if(ok(x))r.ex+=n(x.amount)});
  data.returns.forEach(function(x){if(ok(x))r.rf+=n(x.refund)});
  data.purchases.forEach(function(p){if(ok(p))r.pp+=aysPurchPaid0(p,m)});
