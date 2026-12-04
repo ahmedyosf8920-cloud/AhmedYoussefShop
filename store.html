@@ -221,6 +221,22 @@ footer .fb{display:flex;align-items:center;gap:12px;color:#fff;font-weight:900;f
  .slide{padding:26px 22px;flex-direction:column-reverse;justify-content:center;text-align:center}.slide .art{font-size:80px}.slide .art img{width:110px}.slide p{margin-inline:auto}.hero{min-height:420px}.hnav{display:none}
  .rvs{grid-template-columns:1fr}.rvl{grid-template-columns:1fr}.md{inset:0;max-height:100%;border-radius:0;grid-template-columns:1fr}.md .gal .main{height:240px}.ib.cart span.tx{display:none}.ib.cart{padding:0;width:46px;justify-content:center}.cta{padding:24px}}
 @media(max-width:520px){.ann{font-size:12px}.hero{min-height:500px}.slide{padding-top:40px}.wrap{padding:0 12px}.brand b{font-size:15px}.brand small{display:none}.brand .lg{width:44px;height:44px}.trust{grid-template-columns:1fr}.pc .ac .qv{display:none}.rvf .row{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.tool .px{width:100%}.sh h2{font-size:20px}.cgrid{grid-template-columns:repeat(2,1fr)}.fab{bottom:14px;inset-inline-start:12px}}
+
+/* بنرات الصور من إعدادات المتجر + لوحة التواصل السريع */
+.hero.imgs{min-height:0;aspect-ratio:16/6}
+.slide.im{padding:0;display:block;background:var(--navy)}
+.slide.im>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide.im .cap{position:absolute;inset-inline:0;bottom:0;padding:48px 46px 44px;color:#fff;background:linear-gradient(0deg,rgba(5,20,45,.85),transparent);display:grid;gap:8px;justify-items:start}
+.slide.im .cap h2{margin:0;font-size:clamp(18px,3.2vw,34px);line-height:1.4}.slide.im .cap p{margin:0;opacity:.92;font-size:clamp(13px,1.6vw,17px)}
+@media(max-width:520px){.hero.imgs{min-height:0;aspect-ratio:16/10}.slide.im .cap{padding:30px 18px 36px}}
+.qc{position:fixed;bottom:92px;inset-inline-start:20px;z-index:80;width:min(330px,calc(100vw - 40px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow2);padding:14px;display:grid;gap:8px}
+.qc[hidden]{display:none}
+.qc .qh{display:flex;justify-content:space-between;align-items:center;font-size:16px}.qc .qh button{width:32px;height:32px;border-radius:50%;background:var(--soft)}
+.qc p{margin:0;color:var(--muted);font-size:13px}
+.qc [data-q],.qc .call{display:block;width:100%;text-align:start;padding:11px 14px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}
+.qc .call{background:var(--blue);color:#fff;text-align:center}
+.qc .qs{display:flex;gap:6px}.qc .qs input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}.qc .qs button{padding:0 16px;border-radius:12px;background:var(--green);color:#fff;font-weight:800}
+.qc small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -314,7 +330,8 @@ footer .fb{display:flex;align-items:center;gap:12px;color:#fff;font-weight:900;f
  <div><h4>طرق الدفع</h4><ul><li>💵 كاش عند الاستلام</li><li>📲 محفظة إلكترونية</li><li>🏦 InstaPay</li></ul></div>
 </div><div class="copy">© <span id="year"></span> سنترال أحمد يوسف لخدمات المحمول — جميع الحقوق محفوظة</div></div></footer>
 
-<div class="fab"><button class="up" id="up" aria-label="للأعلى">↑</button><a class="w" href="#" onclick="contact();return false" aria-label="واتساب">💬</a></div>
+<div class="fab"><button class="up" id="up" aria-label="للأعلى">↑</button><button class="w" id="qcBtn" aria-label="تواصل معنا">💬</button></div>
+<div class="qc" id="qc" hidden role="dialog" aria-label="تواصل سريع"><div class="qh"><b>💬 كلّمنا دلوقتي</b><button id="qcX" aria-label="إغلاق">✕</button></div><p>بنرد عليك في أسرع وقت على واتساب. اختار اللي يناسبك:</p><button data-q="ask">❓ عايز أستفسر عن منتج</button><button data-q="price">💰 عايز أعرف سعر وتوافر</button><button data-q="deliv">🚚 عايز توصيل لعنواني</button><button data-q="order">📦 عايز أسأل عن طلبي</button><div class="qs"><input id="qcTxt" placeholder="أو اكتب رسالتك هنا..." maxlength="300"><button id="qcSend">إرسال</button></div><a class="call" id="qcCall" href="tel:+201280780803">📞 اتصال مباشر</a><small id="qcHours" hidden></small></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="ov" id="shade"><aside class="dr" role="dialog" aria-label="سلة المشتريات">
@@ -365,11 +382,37 @@ setTheme(localStorage.getItem('ays_store_theme')||(matchMedia&&matchMedia('(pref
 $('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 /* ---------- announcement + hero ---------- */
 (function(){const s=[...document.querySelectorAll('#ann span')];let i=0;setInterval(()=>{s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},4200)})();
-(function(){const sl=[...document.querySelectorAll('.slide')],d=$('dots');let i=0,t;sl.forEach((_,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','شريحة '+(k+1));b.onclick=()=>go(k);d.appendChild(b)});
- function go(k){i=(k+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===i));[...d.children].forEach((b,j)=>b.classList.toggle('on',j===i));clearInterval(t);t=setInterval(()=>go(i+1),6000)}
- $('hNext').onclick=()=>go(i+1);$('hPrev').onclick=()=>go(i-1);go(0);
- let x0=null;const h=$('hero');h.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});h.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));x0=null});
+var heroMs=6000;
+(function(){let i=0,t,sl=[];const d=$('dots'),h=$('hero');
+ function go(k){if(!sl.length)return;i=(k+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===i));[...d.children].forEach((b,j)=>b.classList.toggle('on',j===i));clearInterval(t);if(sl.length>1)t=setInterval(()=>go(i+1),heroMs)}
+ window.heroInit=function(){sl=[...h.querySelectorAll('.slide')];d.innerHTML='';sl.forEach((_,k)=>{const b=document.createElement('button');b.setAttribute('aria-label','شريحة '+(k+1));b.onclick=()=>go(k);d.appendChild(b)});const m=sl.length>1?'':'none';$('hNext').style.display=$('hPrev').style.display=d.style.display=m;go(0)};
+ $('hNext').onclick=()=>go(i+1);$('hPrev').onclick=()=>go(i-1);heroInit();
+ let x0=null;h.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});h.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(i+(dx<0?1:-1));x0=null});
  h.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-wa]');if(!b)return;if(b.dataset.wa)return contact();if(b.dataset.go==='offers'){offersOnly=true;wishOnly=false;cat='الكل';resetShown();render();scrollTo2('productsSec')}else scrollTo2('productsSec')})})();
+/* ---------- لوحة التواصل السريع ---------- */
+(function(){const p=$('qc'),M={ask:'السلام عليكم، عايز أستفسر عن منتج من سنترال أحمد يوسف.',price:'السلام عليكم، عايز أعرف سعر وتوافر منتج.',deliv:'السلام عليكم، عايز توصيل لعنواني. ممكن تفاصيل التوصيل والتكلفة؟',order:'السلام عليكم، عايز أسأل عن حالة طلبي.'};
+ const tg=f=>{p.hidden=typeof f==='boolean'?!f:!p.hidden};
+ $('qcBtn').onclick=()=>tg();$('qcX').onclick=()=>tg(false);
+ p.addEventListener('click',e=>{const x=e.target.closest('[data-q]');if(x){waOpen(M[x.dataset.q]);tg(false)}});
+ const send=()=>{const v=$('qcTxt').value.trim();waOpen(v||M.ask);$('qcTxt').value='';tg(false)};
+ $('qcSend').onclick=send;$('qcTxt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')tg(false)})})();
+/* ---------- إعدادات المتجر من لوحة التحكم (بنرات + أرقام التواصل) ---------- */
+const hx=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function applySettings(v){
+ const w=String(v.whatsapp||'').replace(/\D/g,'');if(w.length>=10)CFG.whatsapp=w;
+ const ph=String(v.phone||'').replace(/[^\d+]/g,'');
+ if(ph){document.querySelectorAll('a[href^="tel:"]').forEach(a=>{a.href='tel:'+ph;if(/\d{8,}/.test(a.textContent))a.textContent='📞 '+ph});if($('qcCall'))$('qcCall').href='tel:'+ph}
+ if(v.hours){const h=$('hoursLine');if(h){h.textContent='🕙 '+v.hours;h.hidden=false}const q=$('qcHours');if(q){q.textContent='🕙 '+v.hours;q.hidden=false}}
+ const bs=(Array.isArray(v.banners)?v.banners:[]).filter(b=>b&&b.active!==false&&/^https:\/\//.test(b.img||''));
+ if(!bs.length)return;
+ const hero=$('hero');hero.classList.add('imgs');hero.querySelectorAll('.slide').forEach(x=>x.remove());
+ heroMs=Math.max(3,Math.min(30,+v.interval||6))*1000;
+ const btn=l=>l==='products'?'<button class="btn p" data-go="products">تسوّق الآن ←</button>':l==='offers'?'<button class="btn p" data-go="offers">شوف العروض ←</button>':l==='whatsapp'?'<button class="btn g" data-wa="1">💬 تواصل على واتساب</button>':/^https:\/\//.test(l||'')?'<a class="btn p" href="'+hx(l)+'" target="_blank" rel="noopener">اعرف أكثر ←</a>':'';
+ $('hPrev').insertAdjacentHTML('beforebegin',bs.map((b,k)=>'<div class="slide im'+(k?'':' on')+'"><img src="'+hx(b.img)+'" alt="'+hx(b.title||'عروض المتجر')+'"'+(k?' loading="lazy"':'')+'>'+((b.title||b.text||b.link)?'<div class="cap">'+(b.title?'<h2>'+hx(b.title)+'</h2>':'')+(b.text?'<p>'+hx(b.text)+'</p>':'')+btn(b.link)+'</div>':'')+'</div>').join(''));
+ heroInit();
+}
+async function loadStoreSettings(){try{const r=await fetch(CFG.url+'/rest/v1/store_settings?key=eq.main&select=value',{headers:restHeaders()});if(!r.ok)return;const j=await r.json(),v=j&&j[0]&&j[0].value;if(!v)return;applySettings(v);try{localStorage.setItem('ays_store_settings',JSON.stringify(v))}catch(e){}}catch(e){}}
 function scrollTo2(id){$(id).scrollIntoView({behavior:'smooth',block:'start'})}
 document.addEventListener('click',e=>{const b=e.target.closest('.link[data-go]');if(b){offersOnly=true;wishOnly=false;cat='الكل';resetShown();render();scrollTo2('productsSec')}});
 /* ---------- categories ---------- */
@@ -564,6 +607,7 @@ $('addressBox').style.display='grid';payNote();
 // skeleton أثناء التحميل
 $('products').innerHTML=Array.from({length:8},()=>'<div class="sk"></div>').join('');
 observe();saveCart();loadCategories().then(loadProducts);
+try{const sc=JSON.parse(localStorage.getItem('ays_store_settings')||'null');if(sc)applySettings(sc)}catch(e){}loadStoreSettings();
 // عداد الزيارات: يسجّل زيارة واحدة مع كل فتح للمتجر
 try{fetch(CFG.url+'/rest/v1/store_visits',{method:'POST',keepalive:true,headers:restHeaders({Prefer:'return=minimal'}),body:JSON.stringify({referrer:document.referrer||null})}).catch(function(){})}catch(e){}
 loadReviews();
