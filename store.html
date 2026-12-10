@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- store.html v40 - 2026-12-10: og/canonical على رابط GitHub Pages + صورة معاينة 1200x630 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -9,18 +10,25 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="متجر سنترال أحمد يوسف لخدمات المحمول">
 <meta property="og:description" content="خدمات موبايل وإكسسوارات وباقات خطوط وخدمات حكومية في كوم أبو خلاد، مركز ناصر، بني سويف. اطلب على واتساب.">
-<meta property="og:url" content="https://YOUR-STORE-URL/">
-<meta property="og:image" content="https://YOUR-STORE-URL/logo.webp">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/store.html">
+<link rel="canonical" href="https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/store.html">
+<meta property="og:site_name" content="سنترال أحمد يوسف لخدمات المحمول">
+<meta property="og:image" content="https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/og-image.png">
+<meta property="og:image:secure_url" content="https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار متجر سنترال أحمد يوسف">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="سنترال أحمد يوسف لخدمات المحمول">
 <meta name="twitter:description" content="خدمات موبايل وإكسسوارات وباقات خطوط وخدمات حكومية في كوم أبو خلاد، مركز ناصر، بني سويف.">
-<meta name="twitter:image" content="https://YOUR-STORE-URL/logo.webp">
+<meta name="twitter:image" content="https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/og-image.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="store-manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobilePhoneStore","name":"سنترال أحمد يوسف لخدمات المحمول","telephone":"+201280780803","image":"logo.webp","address":{"@type":"PostalAddress","addressLocality":"كوم أبو خلاد، مركز ناصر","addressRegion":"بني سويف","addressCountry":"EG"},"geo":{"@type":"GeoCoordinates","latitude":29.1914568,"longitude":31.0478667}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobilePhoneStore","name":"سنترال أحمد يوسف لخدمات المحمول","telephone":"+201280780803","image":"https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/og-image.png","url":"https://ahmedyosf8920-cloud.github.io/AhmedYoussefShop/store.html","address":{"@type":"PostalAddress","addressLocality":"كوم أبو خلاد، مركز ناصر","addressRegion":"بني سويف","addressCountry":"EG"},"geo":{"@type":"GeoCoordinates","latitude":29.1914568,"longitude":31.0478667}}</script>
 <style>
 :root{--navy:#0a2a57;--navy2:#08203f;--blue:#1769e0;--cyan:#12b9d6;--orange:#ff8a1f;--gold:#ffc93a;--green:#16a365;--red:#e53935;
 --ink:#14253d;--muted:#6b7a90;--bg:#f3f6fb;--card:#fff;--line:#e3eaf4;--soft:#eaf3ff;--shadow:0 6px 22px rgba(10,42,87,.10);--shadow2:0 14px 36px rgba(10,42,87,.18);--r:18px}
@@ -696,9 +704,9 @@ loadReviews();
   window.aysTrackOpen=open;
   function boot(){
     try{
-      var o=location.origin+'/';
+      var o=location.origin+location.pathname, b=o.replace(/[^\/]*$/,'');
       document.querySelectorAll('meta[property="og:url"]').forEach(function(m){m.setAttribute('content',o)});
-      document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m){m.setAttribute('content',o+'logo.webp')});
+      document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]').forEach(function(m){m.setAttribute('content',b+'og-image.png')});
       var c=document.querySelector('link[rel="canonical"]'); if(c)c.setAttribute('href',o);
     }catch(e){}
     try{
