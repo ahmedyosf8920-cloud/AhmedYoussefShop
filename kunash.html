@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كناش</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="kunash-manifest.json">
+<link rel="icon" type="image/png" href="kunash-icon-192.png">
+<link rel="apple-touch-icon" href="kunash-icon-192.png">
+<style>
+:root{--g:#0f766e;--g2:#2dd4bf;--ink:#16302d;--mu:#5d7773;--bd:#cfe5e1;--bg:#eefaf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--g),#0b5e57);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;box-shadow:0 2px 10px #0003}
+header img{width:42px;height:42px;border-radius:12px}
+header h1{margin:0;font-size:20px}header small{opacity:.85;display:block;font-size:12px}
+header .sp{flex:1}
+header button{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:1000px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #0f766e12}
+.card h2,.card h3{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.muted{color:var(--mu)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font-family:inherit}
+.primary,.secondary,.success,.danger{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:var(--g);color:#fff}.secondary{background:#e3f2ef;color:var(--ink)}
+.success{background:#1f9d55;color:#fff}.danger{background:#fde8e8;color:#b42318}.small{padding:5px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px}
+.stat span{display:block;color:var(--mu);font-size:13px}.stat b{display:block;font-size:20px;margin:4px 0}.stat small{color:var(--mu)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);font-weight:700}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px}
+.search{min-width:180px;flex:1}
+.dbt-m{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#f7fcfb;border:1px solid var(--bd);border-radius:10px;padding:9px 12px;margin:6px 0;font:inherit;color:var(--ink)}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:right}
+@media print{header,.actions{display:none}}
+</style>
+</head>
+<body>
+<header><img src="kunash-icon-192.png" alt=""><div><h1>كناش</h1><small>دفتر الخزينة وحسابات العملاء والموردين</small></div><span class="sp"></span><button type="button" onclick="KB.exp()">💾 نسخة احتياطية</button><button type="button" onclick="document.getElementById('kbFile').click()">📂 استعادة</button><input id="kbFile" type="file" accept=".json,application/json" hidden onchange="KB.imp(this)"></header>
+<main id="app"></main>
+<script>
+/* ===== طبقة مستقلة: بيانات كناش منفصلة تمامًا عن برنامج المحل ===== */
+var KEY='kunash_app_v1';
+var data=(function(){try{var d=JSON.parse(localStorage.getItem(KEY)||'{}');return {kunashTx:Array.isArray(d.kunashTx)?d.kunashTx:[],kunashParties:Array.isArray(d.kunashParties)?d.kunashParties:[]}}catch(e){return {kunashTx:[],kunashParties:[]}}})();
+var labels={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('تعذّر الحفظ على هذا الجهاز: المساحة ممتلئة أو التخزين ممنوع')}}
+function today(){var d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function n(v){v=Number(String(v==null?'':v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}));return isFinite(v)?v:0}
+function money(v){return Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م'}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function stat(t,v,h){return '<div class="stat"><span>'+t+'</span><b>'+v+'</b><small>'+(h||'')+'</small></div>'}
+function aysAudit(){} function aysRole(){return ''}
+function render(){document.getElementById('app').innerHTML=kunashPage()}
+function sendWhatsApp(phone,msg){var p=String(phone||'').replace(/\D/g,'');if(p.indexOf('00')===0)p=p.slice(2);else if(p.charAt(0)==='0')p='20'+p.slice(1);window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank')}
+function aysPrintFrame(html){var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);var d=f.contentWindow.document;d.open();d.write(html);d.close();setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},2000)},300)}
+window.KB={
+ exp:function(){var b=new Blob([JSON.stringify({app:'kunash',v:1,at:new Date().toISOString(),kunashTx:data.kunashTx,kunashParties:data.kunashParties})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kunash-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()},
+ imp:function(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result),tx=d.kunashTx||[],ps=d.kunashParties||[];if(!Array.isArray(tx)||!Array.isArray(ps))throw 0;
+  var ti={},pi={};data.kunashTx.forEach(function(x){ti[x.id]=1});data.kunashParties.forEach(function(x){pi[x.id]=1});
+  var a=0,b=0;tx.forEach(function(x){if(x&&x.id&&!ti[x.id]){data.kunashTx.push(x);a++}});ps.forEach(function(x){if(x&&x.id&&!pi[x.id]){data.kunashParties.push(x);b++}});
+  save();render();alert('تمت الاستعادة: '+a+' حركة و '+b+' حساب جديد (الموجود بالفعل لم يتكرر)')}catch(e){alert('الملف غير صالح')}inp.value=''};r.readAsText(f)}
+};
+</script>
+<script>
+/* ===== كناش: دفتر الخزينة + حسابات العملاء والموردين + تقارير ===== */
+(function(){
+if(window.KN)return;
+var CI=['مبيعات','تحصيل','رأس مال','أخرى'],CO=['مشتريات','إيجار','رواتب','كهرباء ومياه','مواصلات','أخرى'],MT=['نقدي','InstaPay','بنك','محفظة'];
+var S={tab:'cash',per:'month',party:null,q:'',pt:'all'};
+function D(){data.kunashTx=data.kunashTx||[];data.kunashParties=data.kunashParties||[];return data}
+function live(){return D().kunashTx.filter(function(x){return !x.void})}
+function inPer(x){var t=today();if(S.per==='day')return x.date===t;if(S.per==='month')return String(x.date||'').slice(0,7)===t.slice(0,7);return true}
+function party(id){return D().kunashParties.filter(function(p){return p.id===id})[0]}
+function bal(id){var b=0;live().forEach(function(x){if(x.kind==='party'&&x.party_id===id)b+=x.side==='gave'?n(x.amount):-n(x.amount)});return b}
+function balTxt(b){return b>0?'عليه '+money(b):(b<0?'له '+money(-b):'متزن')}
+function balCol(b){return b>0?'#c0392b':(b<0?'#0a8f3c':'#5a6b85')}
+function refNo(){return 'K-'+String(D().kunashTx.length+1).padStart(5,'0')}
+function who(){try{return aysRole()}catch(e){return ''}}
+function opts(a,sel){return a.map(function(v){return '<option'+(v===sel?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
+function done(msg){save();render();}
+
+/* ---------- الخزينة ---------- */
+function cashStats(){
+  var all=live().filter(function(x){return x.kind==='cash'}),i=0,o=0,pi=0,po=0,m={};
+  all.forEach(function(x){var a=n(x.amount),s=x.dir==='in'?a:-a;i+=x.dir==='in'?a:0;o+=x.dir==='out'?a:0;m[x.method||'نقدي']=(m[x.method||'نقدي']||0)+s;if(inPer(x)){if(x.dir==='in')pi+=a;else po+=a}});
+  return {bal:i-o,pi:pi,po:po,m:m}}
+function perSel(){return '<select onchange="KN.per(this.value)">'+[['day','اليوم'],['month','هذا الشهر'],['all','الكل']].map(function(p){return '<option value="'+p[0]+'"'+(S.per===p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'}
+function txRow(x){
+  var p=x.party_id?party(x.party_id):null,inn=x.kind==='cash'?x.dir==='in':x.side==='took',col=x.void?'#999':(x.kind==='cash'?(inn?'#0a8f3c':'#c0392b'):'#2a6fe0');
+  var tt=x.kind==='cash'?(inn?'قبض':'صرف'):(x.side==='gave'?'عليه':'له');
+  return '<div class="dbt-m" style="border-right:4px solid '+col+(x.void?';opacity:.55;text-decoration:line-through':'')+'"><b>'+tt+' '+money(x.amount)+'</b><span>'+esc(x.date||'')+'</span>'+(x.cat?'<span>'+esc(x.cat)+'</span>':'')+(x.kind==='cash'?'<span>'+esc(x.method||'نقدي')+'</span>':'')+(p?'<span>👤 '+esc(p.name)+'</span>':'')+(x.note?'<span>'+esc(x.note)+'</span>':'')+'<span class="muted">'+esc(x.no||'')+'</span>'+(x.void?'<span>ملغاة</span>':'<button type="button" class="danger small" onclick="KN.voidTx(\''+x.id+'\')">إلغاء</button>')+'</div>'}
+function cashTab(){
+  var st=cashStats(),rows=D().kunashTx.filter(function(x){return x.kind==='cash'&&inPer(x)}).sort(function(a,b){return String(b.date+b.at).localeCompare(String(a.date+a.at))});
+  var mt=Object.keys(st.m).map(function(k){return esc(k)+': '+money(st.m[k])}).join(' — ');
+  return '<div class="stats">'+stat('رصيد الخزينة',money(st.bal),mt||'لا توجد حركات')+stat('المقبوضات',money(st.pi),perSel())+stat('المدفوعات',money(st.po),'نفس الفترة')+stat('الصافي',money(st.pi-st.po),'قبض − صرف')+'</div>'+
+  '<section class="card"><h3>➕ حركة جديدة</h3><form onsubmit="return KN.addCash(event)"><div class="formgrid">'+
+  '<label>النوع<select name="dir"><option value="in">قبض (وارد)</option><option value="out">صرف (منصرف)</option></select></label>'+
+  '<label>المبلغ (ج.م)<input name="amount" type="number" min="0" step="any" required></label>'+
+  '<label>التصنيف<input name="cat" list="knCats" placeholder="مثال: مبيعات"><datalist id="knCats">'+CI.concat(CO).map(function(c){return '<option value="'+c+'">'}).join('')+'</datalist></label>'+
+  '<label>وسيلة الدفع<select name="method">'+opts(MT)+'</select></label>'+
+  '<label>التاريخ<input name="date" type="date" value="'+today()+'" required></label>'+
+  '<label>ملاحظة<input name="note"></label></div><div class="actions"><button class="primary">حفظ الحركة</button></div></form></section>'+
+  '<section class="card"><div class="row"><h3>سجل الخزينة</h3>'+perSel()+'</div>'+(rows.length?rows.map(txRow).join(''):'<p class="muted">لا توجد حركات في هذه الفترة.</p>')+'</section>'}
+
+/* ---------- الحسابات ---------- */
+function plist(){
+  var q=(S.q||'').toLowerCase();
+  var L=D().kunashParties.filter(function(p){return (S.pt==='all'||p.type===S.pt)&&(!q||String(p.name).toLowerCase().indexOf(q)>-1||String(p.phone||'').indexOf(q)>-1)}).map(function(p){return {p:p,b:bal(p.id)}}).sort(function(a,b){return Math.abs(b.b)-Math.abs(a.b)});
+  return L.length?L.map(function(o){return '<button type="button" class="dbt-m" style="width:100%;text-align:right;cursor:pointer" onclick="KN.open(\''+o.p.id+'\')"><b>'+esc(o.p.name)+'</b><span>'+esc(o.p.type)+'</span>'+(o.p.phone?'<span>'+esc(o.p.phone)+'</span>':'')+'<span style="color:'+balCol(o.b)+';font-weight:800">'+balTxt(o.b)+'</span></button>'}).join(''):'<p class="muted">لا توجد حسابات.</p>'}
+function accTab(){
+  if(S.party&&party(S.party))return partyView(party(S.party));
+  var us=0,them=0;D().kunashParties.forEach(function(p){var b=bal(p.id);if(b>0)us+=b;else them-=b});
+  return '<div class="stats">'+stat('مستحق لنا عند الناس',money(us),'ديون العملاء')+stat('مستحق علينا',money(them),'للموردين وغيرهم')+stat('عدد الحسابات',D().kunashParties.length,'')+'</div>'+
+  '<section class="card"><h3>➕ حساب جديد</h3><form onsubmit="return KN.addParty(event)"><div class="formgrid">'+
+  '<label>الاسم<input name="name" required></label><label>التليفون<input name="phone" type="tel"></label>'+
+  '<label>النوع<select name="type"><option>عميل</option><option>مورد</option><option>آخر</option></select></label>'+
+  '<label>رصيد افتتاحي<input name="open" type="number" min="0" step="any" placeholder="اختياري"></label>'+
+  '<label>الرصيد الافتتاحي<select name="oside"><option value="gave">عليه (مدين لنا)</option><option value="took">له (إحنا مدينين له)</option></select></label></div><div class="actions"><button class="primary">إضافة الحساب</button></div></form></section>'+
+  '<section class="card"><div class="row"><h3>الحسابات</h3><input class="search" placeholder="بحث بالاسم أو الرقم..." value="'+esc(S.q)+'" oninput="KN.q(this.value)"><select onchange="KN.pt(this.value)">'+['all','عميل','مورد','آخر'].map(function(v){return '<option value="'+v+'"'+(S.pt===v?' selected':'')+'>'+(v==='all'?'الكل':v)+'</option>'}).join('')+'</select></div><div id="knList">'+plist()+'</div></section>'}
+function stmt(p){
+  var rows=D().kunashTx.filter(function(x){return x.kind==='party'&&x.party_id===p.id&&!x.void}).sort(function(a,b){return String(a.date+a.at).localeCompare(String(b.date+b.at))}),b=0;
+  return rows.map(function(x){b+=x.side==='gave'?n(x.amount):-n(x.amount);return {x:x,b:b}})}
+function partyView(p){
+  var b=bal(p.id),all=D().kunashTx.filter(function(x){return x.kind==='party'&&x.party_id===p.id}).sort(function(a,c){return String(c.date+c.at).localeCompare(String(a.date+a.at))});
+  return '<section class="card"><div class="row"><h3>👤 '+esc(p.name)+' <small class="muted">('+esc(p.type)+')</small></h3><button type="button" class="secondary" onclick="KN.open(null)">‹ كل الحسابات</button></div>'+
+  '<div class="stats">'+stat('الرصيد',balTxt(b),p.phone?esc(p.phone):'')+'</div>'+
+  '<div class="actions"><button type="button" class="success" onclick="KN.wa(\''+p.id+'\')">📲 إرسال كشف الحساب</button><button type="button" class="secondary" onclick="KN.remind(\''+p.id+'\')">🔔 تذكير بالسداد</button><button type="button" class="secondary" onclick="KN.print(\''+p.id+'\')">🖨 طباعة الكشف</button><button type="button" class="danger" onclick="KN.delParty(\''+p.id+'\')">حذف الحساب</button></div></section>'+
+  '<section class="card"><h3>➕ حركة على الحساب</h3><form onsubmit="return KN.addPTx(event)"><div class="formgrid">'+
+  '<label>العملية<select name="op"><option value="g0">عليه — بيع/سلفة آجل (بدون خزينة)</option><option value="g1">عليه — دفعت له من الخزينة</option><option value="t0">له — بضاعة آجل منه (بدون خزينة)</option><option value="t1">له — استلمت منه للخزينة</option></select></label>'+
+  '<label>المبلغ (ج.م)<input name="amount" type="number" min="0" step="any" required></label>'+
+  '<label>وسيلة الدفع (لو في الخزينة)<select name="method">'+opts(MT)+'</select></label>'+
+  '<label>التاريخ<input name="date" type="date" value="'+today()+'" required></label>'+
+  '<label>ملاحظة<input name="note"></label></div><div class="actions"><button class="primary">حفظ</button></div></form></section>'+
+  '<section class="card"><h3>كشف الحساب</h3>'+(all.length?all.map(txRow).join(''):'<p class="muted">لا توجد حركات.</p>')+'</section>'}
+
+/* ---------- التقارير ---------- */
+function repTab(){
+  var L=live().filter(function(x){return x.kind==='cash'&&inPer(x)}),i=0,o=0,cat={},mt={};
+  L.forEach(function(x){var a=n(x.amount),k=(x.dir==='in'?'+ ':'− ')+(x.cat||'بدون تصنيف');cat[k]=(cat[k]||0)+a;if(x.dir==='in')i+=a;else o+=a;var m=x.method||'نقدي';mt[m]=(mt[m]||0)+(x.dir==='in'?a:-a)});
+  var P=D().kunashParties.map(function(p){return {p:p,b:bal(p.id)}}),d=P.filter(function(o){return o.b>0}).sort(function(a,b){return b.b-a.b}).slice(0,10),c=P.filter(function(o){return o.b<0}).sort(function(a,b){return a.b-b.b}).slice(0,10);
+  var tb=function(o){return Object.keys(o).sort().map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+money(o[k])+'</td></tr>'}).join('')||'<tr><td colspan="2" class="muted">لا يوجد</td></tr>'};
+  var pl=function(a){return a.length?a.map(function(o){return '<tr><td>'+esc(o.p.name)+'</td><td>'+money(Math.abs(o.b))+'</td></tr>'}).join(''):'<tr><td colspan="2" class="muted">لا يوجد</td></tr>'};
+  return '<div class="stats">'+stat('المقبوضات',money(i),perSel())+stat('المدفوعات',money(o),'')+stat('صافي الحركة',money(i-o),'')+'</div>'+
+  '<section class="card"><h3>حسب التصنيف</h3><div style="overflow-x:auto"><table><tbody>'+tb(cat)+'</tbody></table></div></section>'+
+  '<section class="card"><h3>صافي حسب وسيلة الدفع</h3><div style="overflow-x:auto"><table><tbody>'+tb(mt)+'</tbody></table></div></section>'+
+  '<section class="card"><h3>أكبر المديونيات علينا ← لنا</h3><div style="overflow-x:auto"><table><thead><tr><th>عليهم (مدينين لنا)</th><th>المبلغ</th></tr></thead><tbody>'+pl(d)+'</tbody></table></div><div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>لهم (إحنا مدينين)</th><th>المبلغ</th></tr></thead><tbody>'+pl(c)+'</tbody></table></div></section>'}
+
+window.kunashPage=function(){
+  var T=[['cash','💰 الخزينة'],['acc','👥 الحسابات'],['rep','📊 التقارير']];
+  return '<section class="card"><div class="row"><h2>📒 كناش</h2><span class="muted">دفتر الخزينة وحسابات العملاء والموردين</span></div><div class="actions">'+T.map(function(t){return '<button type="button" class="'+(S.tab===t[0]?'primary':'secondary')+'" onclick="KN.tab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div></section>'+
+  (S.tab==='acc'?accTab():S.tab==='rep'?repTab():cashTab())};
+try{labels.kunash='كناش'}catch(e){}
+
+/* ---------- العمليات ---------- */
+window.KN={
+ tab:function(t){S.tab=t;S.party=null;render()},
+ per:function(v){S.per=v;render()},
+ pt:function(v){S.pt=v;var e=document.getElementById('knList');if(e)e.innerHTML=plist()},
+ q:function(v){S.q=v;var e=document.getElementById('knList');if(e)e.innerHTML=plist()},
+ open:function(id){S.party=id;S.tab='acc';render()},
+ addCash:function(ev){ev.preventDefault();var f=new FormData(ev.target),a=n(f.get('amount'));if(a<=0){alert('اكتب مبلغًا أكبر من صفر');return false}
+  D().kunashTx.unshift({id:uid(),kind:'cash',dir:f.get('dir')==='out'?'out':'in',amount:a,cat:String(f.get('cat')||'').trim(),method:f.get('method')||'نقدي',date:f.get('date')||today(),note:String(f.get('note')||'').trim(),no:refNo(),by:who(),at:new Date().toISOString()});
+  aysAudit('كناش: حركة خزينة',(f.get('dir')==='out'?'صرف ':'قبض ')+a);done('✓ تم حفظ الحركة');return false},
+ addParty:function(ev){ev.preventDefault();var f=new FormData(ev.target),nm=String(f.get('name')||'').trim();if(!nm)return false;
+  if(D().kunashParties.some(function(p){return String(p.name).trim()===nm&&p.type===f.get('type')})){alert('الحساب ده موجود بالفعل');return false}
+  var p={id:uid(),name:nm,phone:String(f.get('phone')||'').trim(),type:f.get('type')||'عميل',created:today()};D().kunashParties.push(p);
+  var o=n(f.get('open'));if(o>0)D().kunashTx.unshift({id:uid(),kind:'party',party_id:p.id,side:f.get('oside')==='took'?'took':'gave',amount:o,note:'رصيد افتتاحي',date:today(),no:refNo(),by:who(),at:new Date().toISOString()});
+  aysAudit('كناش: حساب جديد',nm);S.party=p.id;done('✓ تم إضافة الحساب');return false},
+ addPTx:function(ev){ev.preventDefault();var f=new FormData(ev.target),a=n(f.get('amount')),p=party(S.party),op=String(f.get('op')||'g0');if(!p||a<=0){alert('اكتب مبلغًا أكبر من صفر');return false}
+  var gave=op.charAt(0)==='g',cash=op.charAt(1)==='1',d=f.get('date')||today(),nt=String(f.get('note')||'').trim(),t={id:uid(),kind:'party',party_id:p.id,side:gave?'gave':'took',amount:a,note:nt,date:d,no:refNo(),by:who(),at:new Date().toISOString()};
+  D().kunashTx.unshift(t);
+  if(cash){var c={id:uid(),kind:'cash',dir:gave?'out':'in',amount:a,cat:gave?'سداد/دفع لحساب':'تحصيل من حساب',method:f.get('method')||'نقدي',date:d,note:p.name+(nt?' — '+nt:''),party_id:p.id,ref_tx:t.id,no:refNo(),by:who(),at:new Date().toISOString()};t.cash_id=c.id;D().kunashTx.unshift(c)}
+  aysAudit('كناش: حركة حساب',p.name+' '+(gave?'عليه ':'له ')+a);done('✓ تم الحفظ');return false},
+ voidTx:function(id){var x=D().kunashTx.filter(function(t){return t.id===id})[0];if(!x||x.void)return;var r=prompt('سبب الإلغاء (الحركة هتتلغي وتفضل ظاهرة في السجل):','');if(r===null)return;
+  var stamp=function(t){t.void=true;t.void_at=new Date().toISOString();t.void_by=who();t.void_reason=r};stamp(x);
+  D().kunashTx.forEach(function(t){if(!t.void&&((x.cash_id&&t.id===x.cash_id)||(x.ref_tx&&t.id===x.ref_tx)))stamp(t)});
+  aysAudit('كناش: إلغاء حركة',(x.no||'')+' '+r);done('تم إلغاء الحركة')},
+ delParty:function(id){var p=party(id);if(!p)return;if(D().kunashTx.some(function(x){return x.party_id===id})){alert('الحساب عليه حركات، مينفعش يتحذف. ألغِ الحركات أو سيب الحساب.');return}
+  if(!confirm('حذف الحساب '+p.name+'؟'))return;D().kunashParties=D().kunashParties.filter(function(x){return x.id!==id});S.party=null;aysAudit('كناش: حذف حساب',p.name);done('تم الحذف')},
+ text:function(p,rem){var b=bal(p.id),h='سنترال أحمد يوسف\nكشف حساب: '+p.name+'\nالتاريخ: '+today()+'\n';
+  if(rem)return 'مرحبًا '+p.name+'، تذكير من سنترال أحمد يوسف بمبلغ مستحق '+money(b>0?b:0)+'. برجاء السداد في أقرب وقت. شكرًا لك.';
+  var L=stmt(p).slice(-15);return h+L.map(function(o){return o.x.date+' | '+(o.x.side==='gave'?'عليه ':'له ')+n(o.x.amount)+(o.x.note?' ('+o.x.note+')':'')+' | الرصيد '+o.b}).join('\n')+'\n\nالرصيد الحالي: '+balTxt(b)},
+ wa:function(id){var p=party(id);if(p)sendWhatsApp(p.phone,KN.text(p))},
+ remind:function(id){var p=party(id);if(!p)return;if(bal(id)<=0){alert('مفيش مبلغ مستحق على الحساب ده');return}sendWhatsApp(p.phone,KN.text(p,1))},
+ print:function(id){var p=party(id);if(!p)return;var r=stmt(p);
+  aysPrintFrame('<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:6px 8px;text-align:right}th{background:#e8eef7}</style></head><body><h2>سنترال أحمد يوسف — كشف حساب</h2><p>'+esc(p.name)+' — '+today()+'</p><table><thead><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>له</th><th>الرصيد</th></tr></thead><tbody>'+r.map(function(o){return '<tr><td>'+esc(o.x.date)+'</td><td>'+esc(o.x.note||'')+'</td><td>'+(o.x.side==='gave'?n(o.x.amount):'')+'</td><td>'+(o.x.side==='took'?n(o.x.amount):'')+'</td><td>'+o.b+'</td></tr>'}).join('')+'</tbody></table><h3>الرصيد: '+esc(balTxt(bal(p.id)))+'</h3></body></html>')}
+};
+})();
+
+render();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('./service-worker.js').catch(function(){});
+</script>
+</body>
+</html>
