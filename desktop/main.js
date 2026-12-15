@@ -1,5 +1,5 @@
 /* سنترال أحمد يوسف — نسخة سطح المكتب (ويندوز). تعمل بدون إنترنت، وتبقى في شريط المهام ليعمل الأذان والتنبيهات. */
-const { app, BrowserWindow, Tray, Menu, protocol, shell, nativeImage, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, protocol, shell, nativeImage, session, ipcMain, dialog, clipboard, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -10,6 +10,7 @@ app.setAppUserModelId('com.ahmedyoussef.central');
 const WWW = path.join(__dirname, '..', 'www');
 const ICON = path.join(__dirname, '..', 'build', 'icon.png');
 let win = null, tray = null, quitting = false;
+let WA = null;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8', '.wasm': 'application/wasm' };
 function log(msg) { try { fs.appendFileSync(path.join(app.getPath('userData'), 'log.txt'), new Date().toISOString() + '  ' + msg + '\n'); } catch (e) { } }
 
@@ -34,6 +35,13 @@ else {
         return new Response('not found: ' + req.url, { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       }
     });
+    /* جسر برنامج واتساب الخارجي (اختياري) */
+    WA = require('./wa-provider').create({ dir: app.getPath('userData'), safeStorage, clipboard, dialog, getWin: () => win });
+    ipcMain.handle('wa:get', () => WA.get());
+    ipcMain.handle('wa:set', (e, c) => WA.set(c));
+    ipcMain.handle('wa:pick', () => WA.pick());
+    ipcMain.handle('wa:launch', () => WA.launch());
+    ipcMain.handle('wa:send', (e, p, t) => WA.send(p, t));
     createWindow();
     createTray();
   });
@@ -46,7 +54,7 @@ function createWindow() {
     width: 1280, height: 820, minWidth: 380, minHeight: 560,
     title: 'سنترال أحمد يوسف', icon: ICON, autoHideMenuBar: true, backgroundColor: '#f3f6fb',
     show: !process.argv.includes('--hidden'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false }
+    webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') }
   });
   /* لو فشل تحميل الصفحة تظهر رسالة واضحة بدل الشاشة البيضاء، ويُسجَّل السبب في log.txt داخل مجلد بيانات البرنامج */
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
