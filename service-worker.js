@@ -1,5 +1,5 @@
-const CACHE='ays-central-v53-k1';
-const PRE=["./", "./index.html", "./icon-app.png", "./icon-192.png", "./kunash.html", "./kunash-manifest.json", "./kunash-icon-192.png", "./kunash-icon-512.png", "./assets/bg-hx.webp", "./lib/xlsx.min.js", "./lib/zxing.min.js", "./themes/thumb-14.webp", "./themes/thumb-15.webp", "./themes/thumb-16.webp", "./assets/tile-compat.webp"];
+const CACHE='ays-central-v53-15';
+const PRE=["./", "./index.html", "./icon-app.png", "./icon-192.png", "./store.html", "./logo.webp", "./manifest.json", "./store-manifest.json", "./kunash.html", "./kunash-manifest.json", "./kunash-icon-192.png", "./kunash-icon-512.png", "./assets/bg-hx.webp", "./lib/xlsx.min.js", "./lib/zxing.min.js", "./themes/thumb-14.webp", "./themes/thumb-15.webp", "./themes/thumb-16.webp", "./assets/tile-compat.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
@@ -7,7 +7,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   // Network-first: always get the latest version, fall back to cache only when offline.
   e.respondWith(fetch(e.request).then(res=>{
-    if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}
+    if(res.ok&&res.type==='basic'){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}
     return res;
   }).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
 });

@@ -16,7 +16,7 @@ function get(url, n = 0) {
     rq.on('error', rej); rq.setTimeout(30000, () => rq.destroy(new Error('timeout')));
   });
 }
-const SKIP = new Set(['native-sounds', 'sql_store_settings.sql', 'desktop', 'scripts', 'build', 'android', 'www', 'dist', 'node_modules', '.github', 'vendor-cache', 'package.json', 'package-lock.json', 'capacitor.config.json', 'store_schema.sql', 'build-windows.bat', '.gitignore', 'sql_store_updates.sql', 'workflows']);
+const SKIP = new Set(['native-sounds', 'sql_store_settings.sql', 'desktop', 'scripts', 'build', 'android', 'www', 'dist', 'node_modules', '.github', 'vendor-cache', 'package.json', 'package-lock.json', 'capacitor.config.json', 'store_schema.sql', 'build-windows.bat', '.gitignore', 'sql_store_updates.sql', 'sql_v39_store.sql', 'workflows']);
 function copyDir(a, b, top = true) {
   fs.mkdirSync(b, { recursive: true });
   for (const f of fs.readdirSync(a)) {

@@ -27,7 +27,7 @@ else {
         let p = decodeURIComponent(new URL(req.url).pathname);
         if (p === '/' || p === '') p = '/index.html';
         const f = path.normalize(path.join(WWW, p));
-        if (!f.startsWith(WWW)) return new Response('forbidden', { status: 403 });
+        if (f !== WWW && !f.startsWith(WWW + path.sep)) return new Response('forbidden', { status: 403 });
         const buf = await fs.promises.readFile(f);
         return new Response(buf, { status: 200, headers: { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-cache' } });
       } catch (e) {

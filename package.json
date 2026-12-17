@@ -1,6 +1,6 @@
 {
   "name": "ahmed-youssef-central",
-  "version": "53.0.0",
+  "version": "53.15.0",
   "description": "سنترال أحمد يوسف لخدمات المحمول",
   "author": "Ahmed Youssef",
   "main": "desktop/main.js",
@@ -47,7 +47,11 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "سنترال أحمد يوسف"
+      "shortcutName": "سنترال أحمد يوسف",
+      "artifactName": "AhmedYoussefCentral-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "AhmedYoussefCentral-Portable-${version}.${ext}"
     }
   }
 }
