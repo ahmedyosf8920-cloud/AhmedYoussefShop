@@ -1331,7 +1331,7 @@ function aysModernPosPage(channel){
  +'<aside class="mp-cart" id="aysMpCart"></aside></div>'
  +'<div class="mp-strip" id="aysMpStrip"></div>'
  +'<div class="mp-mbar" id="aysMpMbar"></div>'
- +'<details class="mp-hist"><summary>🧾 سجل الفواتير (طباعة / مرتجعات)</summary>'+aysSalesList(channel)+'</details>'
+ +'<details class="mp-hist"><summary>🧾 سجل الفواتير (طباعة / مرتجعات)</summary><input type="search" placeholder="🔎 بحث برقم الفاتورة أو اسم العميل أو الصنف…" oninput="aysMpLogFind(this.value)" style="width:100%;margin:8px 0;padding:9px;border:1px solid #b9c8e0;border-radius:10px;font:inherit">'+aysSalesList(channel)+'</details>'
  +'</section>';
 }
 window.aysMpAfterRender=function(){
@@ -1396,7 +1396,7 @@ window.aysMpPriceIn=function(i,v,commit){if(!aysMpCanPrice())return;var it=aysMp
 window.aysMpDiscIn=function(i,v,commit){if(!aysMpCanPrice())return;var it=aysMpS().cart[i];if(!it)return;it.disc=Math.max(0,n(v));if(commit)aysMpRefresh();else aysMpRenderTotals(i)};
 window.aysMpInvDisc=function(v,commit){var S=aysMpS();S.disc=v;if(commit)aysMpRenderCart();else aysMpRenderTotals()};
 window.aysMpDel=function(i){aysMpS().cart.splice(i,1);aysMpRefresh()};
-window.aysMpClear=function(){var S=aysMpS();if(!S.cart.length)return;if(!confirm('مسح كل أصناف الفاتورة الحالية؟'))return;S.cart=[];S.disc='';S.cust='';S.amt='';aysMpRefresh()};
+window.aysMpClear=function(){var S=aysMpS();if(!S.cart.length)return;if(!confirm('مسح كل أصناف الفاتورة الحالية؟'))return;S.cart=[];S.disc='';S.cust='';S.custText='';S.newCust='';S.custPhone='';S.amt='';aysMpRefresh()};
 window.aysMpCust=function(v){aysMpS().cust=v};
 
 function aysMpRenderTotals(i){
@@ -1419,7 +1419,7 @@ function aysMpRenderCart(){
  }).join('');
  var P=aysMpPay(S,T);
  box.innerHTML='<div class="hd"><b>🧾 فاتورة البيع</b><span class="sp"></span><button type="button" class="sm" onclick="aysMpHold()" title="تعليق الفاتورة الحالية">⏸ تعليق</button><button type="button" class="sm" onclick="aysMpClear()" title="مسح الفاتورة">🗑 مسح</button><button type="button" class="sm mclose" onclick="aysMpCartToggle(false)">✕</button></div>'
-  +'<div class="lines">'+(lines||'<div class="mp-empty">اضغط على أي منتج لإضافته إلى الفاتورة</div>')+'</div>'
+  +aysMpCustBox(S,true)+'<div class="lines">'+(lines||'<div class="mp-empty">اضغط على أي منتج لإضافته إلى الفاتورة</div>')+'</div>'
   +'<div class="ft"><div class="r"><span>عدد الأصناف</span><b id="mpTLines">'+T.lines+'</b></div><div class="r"><span>مجموع الأصناف</span><b id="mpTSub">'+money(T.sub)+'</b></div>'
   +'<div class="r"><span>خصم إضافي على الفاتورة</span><input type="number" min="0" step="any" value="'+esc(S.disc)+'" placeholder="0" oninput="aysMpInvDisc(this.value)" onchange="aysMpInvDisc(this.value,1)"></div>'
   +'<div class="r"><span>إجمالي الخصومات</span><b id="mpTDisc">'+money(T.disc)+'</b></div>'
@@ -1447,7 +1447,7 @@ window.aysMpPrintLast=function(pdf){var s=data.sales.find(function(x){return x.i
 window.aysMpHold=function(){
  var S=aysMpS();if(!S.cart.length)return aysMpToast('الفاتورة فارغة','warn');
  var h=aysMpHeld();h.unshift({id:uid(),t:new Date().toISOString(),channel:aysMP.channel,cart:S.cart,disc:S.disc,cust:S.cust});aysMpSetHeld(h);
- S.cart=[];S.disc='';S.cust='';S.amt='';aysMpRefresh();aysMpToast('تم تعليق الفاتورة ويمكن استئنافها من الشريط السفلي');
+ S.cart=[];S.disc='';S.cust='';S.custText='';S.newCust='';S.custPhone='';S.amt='';aysMpRefresh();aysMpToast('تم تعليق الفاتورة ويمكن استئنافها من الشريط السفلي');
 };
 window.aysMpHeldList=function(){
  var h=aysMpHeld().filter(function(x){return x.channel===aysMP.channel});
@@ -1479,7 +1479,7 @@ function aysMpCheckoutDraw(){
  var custs='<option value="">عميل نقدي</option>'+data.customers.map(function(c){return '<option value="'+esc(c.id)+'"'+(String(S.cust)===String(c.id)?' selected':'')+'>'+esc(c.name)+(c.phone?' — '+esc(c.phone):'')+'</option>'}).join('');
  var meths=AYS_MP_METHODS.map(function(m){return '<button type="button" class="pm'+(S.method===m[0]?' on':'')+'" onclick="aysMpMethod(\''+m[0]+'\')"><span>'+m[1]+'</span>'+m[0]+'</button>'}).join('');
  aysMpModal('<h3>إتمام البيع</h3><div class="tot"><span>الإجمالي المطلوب</span><b>'+money(T.total)+'</b></div>'
-  +'<div class="st"><i>1</i> العميل</div><select id="mpCust" onchange="aysMpCustSel(this.value)">'+custs+'</select>'
+  +'<div class="st"><i>1</i> العميل</div>'+aysMpCustBox(aysMpS(),false)
   +'<div class="st"><i>2</i> وسيلة الدفع</div><div class="pms">'+meths+'</div>'
   +'<div class="st"><i>3</i> المبلغ</div><div id="mpPayFields">'+aysMpPayFields(S,T)+'</div>'
   +'<div id="mpPaySum"></div>'
@@ -1497,6 +1497,30 @@ function aysMpPayFields(S,T){
 window.aysMpQuick=function(v){var e=el('mp_amt');if(e){e.value=v;aysMpPayUpdate()}};
 window.aysMpMethod=function(m){var S=aysMpS();S.method=m;S.amt='';S.cash='';S.voda='';S.insta='';aysMpCheckoutDraw();aysMpRenderTotals()};
 window.aysMpCustSel=function(v){aysMpS().cust=v;aysMpPayUpdate()};
+function aysMpCustHint(S){
+ if(S.cust){var c=customer(S.cust);if(!c)return '';var due=0,late=0;try{due=aysDue(c.id)}catch(e){}try{late=window.aysLateAmt?window.aysLateAmt(c.id):0}catch(e){}
+  return '✓ عميل مسجّل: <b>'+esc(c.name)+'</b>'+(due>0?' — عليه '+money(due):'')+(late>0?' ⚠️ متأخرات '+money(late):'')+' <a href="#" onclick="aysMpCustClear();return false" style="color:#c0392b">✕ إلغاء</a>'}
+ if(S.newCust)return '➕ عميل جديد «<b>'+esc(S.newCust)+'</b>» — هيتسجّل تلقائيًا مع الفاتورة';
+ return 'عميل نقدي (اكتب اسمه لو عايز تسجّله)'}
+function aysMpCustBox(S,withList){
+ var c=S.cust?customer(S.cust):null,txt=S.cust?(c?c.name+(c.phone?' — '+c.phone:''):''):(S.custText||'');
+ return '<div class="mpcust" style="padding:8px 10px;border-bottom:1px solid #e3e9f3"><input class="mpCustIn" type="search" list="mpCustList" placeholder="👤 اكتب اسم العميل أو رقمه للبحث… (فاضي = عميل نقدي)" value="'+esc(txt)+'" oninput="aysMpCustType(this.value)" autocomplete="off" style="width:100%;padding:9px;border:1px solid #b9c8e0;border-radius:10px;font:inherit">'+
+  (withList?'<datalist id="mpCustList">'+data.customers.map(function(x){return '<option value="'+esc(x.name+(x.phone?' — '+x.phone:''))+'">'}).join('')+'</datalist>':'')+
+  '<div class="mpch" style="font-size:12px;margin-top:4px;color:#4a5d7a">'+aysMpCustHint(S)+'</div>'+
+  '<input class="mpCustPh" type="tel" placeholder="تليفون العميل الجديد (اختياري)" value="'+esc(S.custPhone||'')+'" oninput="aysMpCustPh(this.value)" style="width:100%;margin-top:6px;padding:8px;border:1px solid #b9c8e0;border-radius:10px;font:inherit;'+(S.newCust?'':'display:none')+'"></div>'}
+window.aysMpCustType=function(v){var S=aysMpS();v=String(v||'').trim();S.custText=v;
+ if(!v){S.cust='';S.newCust=''}else{var low=v.toLowerCase(),m=data.customers.find(function(c){return (c.name+(c.phone?' — '+c.phone:'')).toLowerCase()===low||String(c.name).trim().toLowerCase()===low||(c.phone&&String(c.phone)===v)});
+  if(m){S.cust=m.id;S.newCust=''}else{S.cust='';S.newCust=v}}
+ [].forEach.call(document.querySelectorAll('.mpch'),function(e){e.innerHTML=aysMpCustHint(S)});
+ [].forEach.call(document.querySelectorAll('.mpCustPh'),function(e){e.style.display=S.newCust?'':'none'});
+ aysMpPayUpdate()};
+window.aysMpCustPh=function(v){aysMpS().custPhone=v};
+window.aysMpCustClear=function(){var S=aysMpS();S.cust='';S.custText='';S.newCust='';S.custPhone='';[].forEach.call(document.querySelectorAll('.mpCustIn'),function(e){e.value=''});[].forEach.call(document.querySelectorAll('.mpch'),function(e){e.innerHTML=aysMpCustHint(S)});[].forEach.call(document.querySelectorAll('.mpCustPh'),function(e){e.style.display='none'});aysMpPayUpdate()};
+function aysMpEnsureCust(){var S=aysMpS();if(S.cust||!S.newCust)return;var nm=S.newCust,ph=String(S.custPhone||'').trim();if(/^\d{8,}$/.test(nm)){ph=ph||nm;nm='عميل '+nm}
+ var ex=data.customers.find(function(c){return String(c.name).trim()===nm&&(!ph||String(c.phone||'')===ph)});
+ if(ex){S.cust=ex.id}else{var c={id:uid(),name:nm,phone:ph,notes:'أضيف من شاشة البيع'};data.customers.unshift(c);S.cust=c.id;try{aysAudit('عميل جديد (من البيع)',nm)}catch(e){}}
+ S.newCust='';S.custText=nm+(ph?' — '+ph:'')}
+window.aysMpLogFind=function(q){q=String(q||'').trim().toLowerCase();[].forEach.call(document.querySelectorAll('.mp-hist table tbody tr'),function(r){r.style.display=!q||r.textContent.toLowerCase().indexOf(q)>-1?'':'none'})};
 window.aysMpPayUpdate=function(){
  var S=aysMpS(),g=function(id){var e=el(id);return e?e.value:''};
  if(el('mp_amt'))S.amt=g('mp_amt');if(el('mp_cash'))S.cash=g('mp_cash');if(el('mp_voda'))S.voda=g('mp_voda');if(el('mp_insta'))S.insta=g('mp_insta');if(el('mp_ref'))S.ref=g('mp_ref');
@@ -1506,7 +1530,7 @@ window.aysMpPayUpdate=function(){
  aysMpRenderTotals();
 };
 window.aysMpConfirm=function(){
- if(aysMP.busy)return;var S=aysMpS(),T=aysMpTotals(S),P=aysMpPay(S,T);if(P.msg)return aysMpToast(P.msg,'warn');
+ if(aysMP.busy)return;aysMpEnsureCust();var S=aysMpS(),T=aysMpTotals(S),P=aysMpPay(S,T);if(P.msg)return aysMpToast(P.msg,'warn');
  var ch=aysMP.channel,f=document.createElement('form');f.setAttribute('data-mp','1');
  var map={'نقدي':'نقدي','فودافون كاش':'محفظة / ماكينة','إنستا باي':'محفظة / ماكينة','مختلط':'محفظة / ماكينة','آجل':'آجل / تقسيط'};
  var rows=S.cart.map(function(it){return '<div class="sale-item-row"><select name="item_product_id"><option value="'+esc(it.pid)+'" selected></option></select><input name="item_qty" value="'+it.qty+'"><input name="item_price" value="'+it.price+'"></div>'}).join('');
@@ -1518,7 +1542,7 @@ window.aysMpConfirm=function(){
 };
 window.aysMpAfterSale=function(s){
  var ch=s.sales_channel||aysMP.channel,S=aysMpS(ch);
- aysMP.lastSale=s.id;S.cart=[];S.disc='';S.cust='';S.amt='';S.cash='';S.voda='';S.insta='';S.ref='';S.method='نقدي';
+ aysMP.lastSale=s.id;S.cart=[];S.disc='';S.cust='';S.custText='';S.newCust='';S.custPhone='';S.amt='';S.cash='';S.voda='';S.insta='';S.ref='';S.method='نقدي';
  render();
  aysMpModal('<div class="done"><div class="ck">✓</div><h3>تم تسجيل البيع</h3><p>رقم الفاتورة <b>'+esc(s.invoice)+'</b></p>'
   +'<div class="sum"><div><span>الإجمالي</span><b>'+money(s.total)+'</b></div><div><span>المدفوع</span><b>'+money(s.paid)+'</b></div><div class="'+(n(s.due)>0?'warn':'')+'"><span>المتبقي</span><b>'+money(s.due)+'</b></div>'+(n(s.change_due)>0?'<div class="chg"><span>الباقي للعميل</span><b>'+money(s.change_due)+'</b></div>':'')+'</div>'
