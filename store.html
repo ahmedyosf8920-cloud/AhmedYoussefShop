@@ -241,7 +241,7 @@ footer .fb{display:flex;align-items:center;gap:12px;color:#fff;font-weight:900;f
 .qc small{color:var(--muted)}
 .ct .ci.has{padding:0;overflow:hidden;width:84px;height:84px}.ct .ci.has img{width:100%;height:100%;object-fit:cover}
 </style>
-</head>
+<style>@media(max-width:520px){.md{height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.dr{width:100%;height:100dvh;max-height:100dvh}}</style></head>
 <body>
 <div class="ann" id="ann"><span class="on">📱 موبايلات وإكسسوارات وخدمات المحمول — اطلب بسهولة على واتساب</span><span>🚚 توصيل للعنوان أو استلام من المحل</span><span>🔄 الأسعار والكميات متزامنة مع مخزون المحل</span></div>
 
@@ -443,12 +443,13 @@ function chooseCategory(v){cat=v;offersOnly=false;wishOnly=false;resetShown();bu
 function resetShown(){shown=PAGE}
 /* ---------- product list ---------- */
 function filtered(){
- const q=query.trim().toLowerCase(),mn=num($('pmin').value),mx=num($('pmax').value);
- let l=products.filter(p=>(cat==='الكل'||(p.category||'أخرى')===cat)&&(!q||(p.name+' '+p.sku+' '+p.description+' '+p.category).toLowerCase().includes(q))&&(!offersOnly||hasDisc(p))&&(!wishOnly||wish.includes(String(p.product_id)))&&num(p.price)>=mn&&(!mx||num(p.price)<=mx));
+ const q=nz(query),mn=num($('pmin').value),mx=num($('pmax').value);
+ let l=products.filter(p=>(cat==='الكل'||(p.category||'أخرى')===cat)&&(!q||nz(p.name+' '+p.sku+' '+p.description+' '+p.category).includes(q))&&(!offersOnly||hasDisc(p))&&(!wishOnly||wish.includes(String(p.product_id)))&&num(p.price)>=mn&&(!mx||num(p.price)<=mx));
  const s=$('sort').value;
  if(s==='low')l.sort((a,b)=>num(a.price)-num(b.price));else if(s==='high')l.sort((a,b)=>num(b.price)-num(a.price));else if(s==='disc')l.sort((a,b)=>discPct(b)-discPct(a));else if(s==='new')l.sort((a,b)=>new Date(b.updated_at||0)-new Date(a.updated_at||0));
  return l;
 }
+function nz(s){return String(s==null?'':s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim()}
 function cardHtml(p){
  const q=num(p.quantity),im=imgs(p)[0],r=ratingOf(p.product_id),d=discPct(p),id=esc(p.product_id),w=wish.includes(String(p.product_id));
  return '<article class="pc" data-id="'+id+'"><div class="im">'+(im?'<img src="'+esc(im)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'em\',textContent:\''+esc(emojiOf(p))+'\'}))">':'<span class="em">'+esc(emojiOf(p))+'</span>')+
@@ -456,7 +457,7 @@ function cardHtml(p){
   '<button class="heart'+(w?' on':'')+'" data-w="'+id+'" aria-label="المفضلة">'+(w?'♥':'♡')+'</button></div>'+
   '<div class="bo"><span class="ca">'+esc(p.category||'أخرى')+'</span><h3>'+esc(p.name)+'</h3>'+(r?'<div class="rt">'+stars(r.avg)+' <small>('+r.n+')</small></div>':'')+
   '<div class="pr"><b>'+money(p.price)+'</b>'+(hasDisc(p)?'<s>'+money(p.original_price)+'</s><span class="sv">وفّر '+money(num(p.original_price)-num(p.price))+'</span>':'')+'</div>'+
-  '<div class="st'+(q<=3?' low':'')+'">'+(q>0?'✔ متاح ('+esc(q)+')':'غير متاح حاليًا')+'</div>'+
+  '<div class="st'+(q<=3?' low':'')+'">'+(q>0?(q>10?'✔ متوفر':'✔ متاح ('+esc(q)+')'):'غير متاح حاليًا')+'</div>'+
   '<div class="ac"><button class="add" data-add="'+id+'"'+(q<=0?' disabled':'')+'>＋ أضف للسلة</button><button class="qv" data-qv="'+id+'" aria-label="معاينة سريعة">👁</button></div></div></article>';
 }
 function render(){
@@ -466,7 +467,7 @@ function render(){
  $('cntSub').textContent=(cat!=='الكل'?'القسم: '+cat+' • ':'')+(offersOnly?'العروض فقط • ':'')+(wishOnly?'المفضلة • ':'')+(query?'بحث: «'+query+'»':'');
  $('offTg').classList.toggle('on',offersOnly);$('wishTg').classList.toggle('on',wishOnly);
  box.innerHTML=l.length?l.slice(0,shown).map(cardHtml).join(''):'<div class="empty"><div class="e">🔍</div><h3>'+(products.length?'لا توجد منتجات مطابقة':'لا توجد منتجات معروضة حاليًا')+'</h3><p>'+(products.length?'جرّب تغيير القسم أو كلمات البحث أو نطاق السعر.':'إذا كان هذا المتجر جديدًا، تأكد من تنفيذ ملف store_schema.sql وتسجيل الدخول إلى برنامج المحل مرة واحدة للمزامنة.')+'</p>'+(products.length?'<button class="btn o" onclick="resetFilters()">إزالة الفلاتر</button>':'')+'</div>';
- $('more').hidden=l.length<=shown;$('more').textContent='عرض المزيد ('+(l.length-shown)+' منتج)';
+ {const rest=Math.max(0,l.length-shown);$('more').hidden=rest<=0;$('more').textContent='عرض المزيد ('+rest+' منتج)'}
  const off=products.filter(hasDisc).sort((a,b)=>discPct(b)-discPct(a)).slice(0,12);
  $('offersBlk').hidden=!off.length;$('offersRow').innerHTML=off.map(cardHtml).join('');
  observe();
@@ -488,8 +489,8 @@ function updWish(){const n=wish.filter(id=>pById(id)).length;$('wishN').textCont
 /* ---------- search + suggestions ---------- */
 let hl=-1;
 function suggest(){
- const q=$('q').value.trim().toLowerCase(),box=$('sug');if(q.length<2){box.classList.remove('on');return}
- const l=products.filter(p=>(p.name+' '+p.sku+' '+p.category).toLowerCase().includes(q)).slice(0,6);hl=-1;
+ const q=nz($('q').value),box=$('sug');if(q.length<2){box.classList.remove('on');return}
+ const l=products.filter(p=>nz(p.name+' '+p.sku+' '+p.category).includes(q)).slice(0,6);hl=-1;
  box.innerHTML=l.length?l.map(p=>{const im=imgs(p)[0];return '<button type="button" data-s="'+esc(p.product_id)+'">'+(im?'<img src="'+esc(im)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'<span class="e">'+esc(emojiOf(p))+'</span>')+'<span><b>'+esc(p.name)+'</b><small>'+esc(p.category||'')+'</small></span><span class="pp">'+money(p.price)+'</span></button>'}).join(''):'<div class="note" style="padding:14px">لا توجد نتائج مطابقة</div>';
  box.classList.add('on');
 }
@@ -543,7 +544,7 @@ function openModal(id,keep){
  const p=pById(id);if(!p)return;const gal=imgs(p),q=num(p.quantity),r=ratingOf(id),d=discPct(p),w=wish.includes(String(id)),rv=reviews.filter(x=>String(x.product_id)===String(id));
  $('modal').innerHTML='<button class="x xx" id="mx" aria-label="إغلاق">✕</button><div class="gal"><div class="main" id="mmain">'+(gal[0]?'<img src="'+esc(gal[0])+'" alt="'+esc(p.name)+'">':'<span class="em">'+esc(emojiOf(p))+'</span>')+'</div>'+(gal.length>1?'<div class="th">'+gal.map((u,i)=>'<button class="'+(i?'':'on')+'" data-i="'+i+'"><img src="'+esc(u)+'" alt=""></button>').join('')+'</div>':'')+'</div>'+
  '<div class="inf"><span class="ca" style="color:var(--blue);font-weight:800">'+esc(p.category||'أخرى')+'</span><h2>'+esc(p.name)+'</h2>'+(p.sku?'<small class="note">كود: '+esc(p.sku)+'</small>':'')+(r?'<div class="rt">'+stars(r.avg)+' <small>('+r.n+' تقييم)</small></div>':'')+
- '<div class="pr"><b>'+money(p.price)+'</b>'+(hasDisc(p)?'<s>'+money(p.original_price)+'</s><span class="sv">خصم '+d+'%</span>':'')+'</div><div class="st'+(q<=3?' low':'')+'">'+(q>0?'✔ متاح ('+q+' قطعة)':'غير متاح حاليًا')+'</div>'+
+ '<div class="pr"><b>'+money(p.price)+'</b>'+(hasDisc(p)?'<s>'+money(p.original_price)+'</s><span class="sv">خصم '+d+'%</span>':'')+'</div><div class="st'+(q<=3?' low':'')+'">'+(q>0?(q>10?'✔ متوفر':'✔ متاح ('+q+' قطعة)'):'غير متاح حاليًا')+'</div>'+
  (p.description?'<div class="ds">'+esc(p.description)+'</div>':'')+
  '<div class="row"><span class="qt"><button id="mq-" aria-label="إنقاص">−</button><span id="mq">1</span><button id="mq+" aria-label="زيادة">+</button></span><button class="add" id="madd" style="min-width:170px"'+(q<=0?' disabled':'')+'>＋ أضف للسلة</button><button class="heart" style="position:static" id="mw" aria-label="المفضلة">'+(w?'♥':'♡')+'</button></div>'+
  '<div class="row"><button class="btn o" id="mbuy"'+(q<=0?' disabled':'')+'>⚡ اطلب الآن</button><button class="btn g" id="mask">💬 اسأل عن المنتج</button><button class="btn" style="background:var(--soft)" id="mshare">🔗 مشاركة</button></div>'+
